@@ -29,6 +29,7 @@ jobs:
           distribution: temurin
           java-version: 17
 
+    
       - name: Install Android SDK packages
         shell: bash
         run: |
@@ -40,13 +41,18 @@ jobs:
             exit 1
           fi
 
-          chmod +x "$SDKMANAGER"
+          if [ ! -x "$SDKMANAGER" ]; then
+            echo "Android SDK manager is not executable"
+            exit 1
+          fi
+
           yes | "$SDKMANAGER" --licenses >/dev/null || true
 
           "$SDKMANAGER" --install \
             "platform-tools" \
             "platforms;android-35" \
             "build-tools;35.0.0"
+
 
       - name: Prepare Capacitor project
         run: |
