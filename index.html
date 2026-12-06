@@ -6,16 +6,16 @@
 <meta name="theme-color" content="#4f46e5">
 <title>QA Conversation</title>
 <style>
-:root{--pri:#4f46e5;--pri2:#6366f1;--bg:#f1f2f7;--card:#fff;--tx:#1f2330;--mut:#6b7280;--line:#e5e7eb;--ok:#16a34a;--bad:#dc2626}
+:root{--sat:max(env(safe-area-inset-top,0px),34px);--pri:#4f46e5;--pri2:#6366f1;--bg:#f1f2f7;--card:#fff;--tx:#1f2330;--mut:#6b7280;--line:#e5e7eb;--ok:#16a34a;--bad:#dc2626}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.4 Roboto,"Noto Sans Khmer","Segoe UI",system-ui,sans-serif}
 button,input,select,textarea{font:inherit;color:inherit}
 .app{max-width:560px;margin:0 auto;min-height:100vh;background:var(--bg)}
-.appbar{position:sticky;top:0;z-index:30;background:var(--pri);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 6px 0 16px;height:52px;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+.appbar{position:sticky;top:0;z-index:30;background:var(--pri);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:var(--sat) 6px 0 16px;height:calc(52px + var(--sat));box-shadow:0 2px 6px rgba(0,0,0,.25)}
 .appbar h1{font-size:18px;margin:0;font-weight:600;letter-spacing:.2px}
 .iconbtn{width:44px;height:44px;border:0;background:transparent;color:inherit;font-size:22px;border-radius:50%;cursor:pointer}
 .iconbtn:active{background:rgba(255,255,255,.2)}
-.pv{position:sticky;top:52px;z-index:20;background:#111827;padding:8px 10px 8px}
+.pv{position:sticky;top:calc(52px + var(--sat));z-index:20;background:#111827;padding:8px 10px 8px}
 .stage{display:flex;justify-content:center;align-items:center;min-height:110px}
 #cv{max-width:100%;max-height:30vh;width:auto;height:auto;border-radius:8px;background:#000;box-shadow:0 2px 12px rgba(0,0,0,.6)}
 .pv.mini #cv{max-height:11vh}
@@ -78,7 +78,7 @@ progress{width:100%;height:10px;accent-color:var(--pri)}
 .nav button{flex:1;border:0;background:transparent;font-size:11px;color:var(--mut);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
 .nav button span{font-size:20px;line-height:1}
 .nav button.on{color:var(--pri);font-weight:700}
-#toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#111827;color:#fff;padding:10px 16px;border-radius:22px;font-size:14px;max-width:90vw;z-index:100;opacity:0;pointer-events:none;transition:opacity .25s;text-align:center}
+#toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#111827;color:#fff;padding:10px 16px;border-radius:22px;font-size:14px;max-width:90vw;z-index:300;opacity:0;pointer-events:none;transition:opacity .25s;text-align:center}
 #toast.on{opacity:1}
 dialog{border:0;border-radius:16px;padding:0;width:min(560px,100vw - 16px);max-height:92vh;background:var(--bg);color:var(--tx)}
 dialog::backdrop{background:rgba(0,0,0,.5)}
@@ -92,12 +92,18 @@ pre{background:#f3f4f6;padding:10px;border-radius:10px;overflow:auto;font-size:1
 details summary{cursor:pointer;color:var(--pri);font-weight:600;margin-top:10px}
 #resV{width:100%;max-height:40vh;border-radius:10px;background:#000;margin-top:8px}
 a.btn{display:block;text-align:center;text-decoration:none}
+#lock{position:fixed;inset:0;z-index:200;background:linear-gradient(160deg,#312e81,#4f46e5);display:flex;align-items:center;justify-content:center;padding:calc(var(--sat) + 12px) 16px 16px;overflow:auto}
+#lock.off{display:none}
+.lk{background:#fff;border-radius:18px;padding:20px;width:100%;max-width:420px;box-shadow:0 10px 40px rgba(0,0,0,.35)}
+.lk h2{margin:4px 0 2px;text-align:center;font-size:22px;user-select:none}
+.mid{flex:1;font:700 18px/1 ui-monospace,Menlo,monospace;letter-spacing:1px;background:#f3f4f6;border-radius:10px;padding:13px 6px;text-align:center;user-select:all;overflow:hidden}
+#lkMsg{color:#dc2626;font-size:13px;margin-top:10px;text-align:center;min-height:16px}
 </style>
 </head>
 <body>
 <div class="app">
   <header class="appbar">
-    <h1>🎬 QA Conversation</h1>
+    <h1 id="appTitle">🎬 QA Conversation</h1>
     <button class="iconbtn" id="btnSettings" aria-label="Settings">⚙️</button>
   </header>
 
@@ -133,6 +139,7 @@ a.btn{display:block;text-align:center;text-decoration:none}
       <details>
         <summary>Script format</summary>
         <pre>Q1: What is the capital of France?
+Sub: (optional subtitle)
 A. Berlin
 B. Paris
 C. Madrid
@@ -151,6 +158,8 @@ Answer: C</pre>
     <div class="card">
       <label class="lbl" style="margin-top:0">Question</label>
       <textarea id="q" rows="3" placeholder="Type or paste the question"></textarea>
+      <label class="lbl">Subtitle (optional)</label>
+      <textarea id="qsub" rows="2" placeholder="Optional line under the question, e.g. translation"></textarea>
       <label class="lbl">Answers (tap ● for the correct one)</label>
       <div id="ansBox"></div>
     </div>
@@ -159,6 +168,7 @@ Answer: C</pre>
   <!-- STYLE -->
   <div class="panel" id="p-style">
     <div class="card"><h3>Video style</h3><div class="styles" id="styleGrid"></div></div>
+    <div class="card" id="txtCtl"></div>
   </div>
 
   <!-- TIMER -->
@@ -177,6 +187,162 @@ Answer: C</pre>
       <div class="sel"><select id="selTick"></select><button class="btn sm" id="tstTick">▶ Test</button></div>
       <label class="lbl">Answer reveal sound</label>
       <div class="sel"><select id="selRev"></select><button class="btn sm" id="tstRev">▶ Test</button></div>
+      <label class="lbl">Volume <span id="volLbl"></span></label>
+      <input type="range" min="0" max="100" id="vol" style="width:100%;accent-color:#4f46e5">
+    </div>
+  </div>
+
+  <!-- AUDIO -->
+  <div class="panel" id="p-audio">
+    <div class="card">
+      <h3>🎙 Voices</h3>
+      <label class="lbl" style="margin-top:0">Questions</label>
+      <div class="seg" data-seg="qVoice"><button data-v="F">👩 Female</button><button data-v="M">👨 Male</button></div>
+      <label class="lbl">Answers</label>
+      <div class="seg" data-seg="aVoice"><button data-v="M">👨 Male</button><button data-v="F">👩 Female</button></div>
+      <label class="lbl">Question feeling</label>
+      <select id="qStyle"></select>
+      <label class="lbl">Answers feeling</label>
+      <select id="aStyle"></select>
+      <div id="customWrap" style="display:none"><label class="lbl">Custom feeling (e.g. "like a TV quiz host")</label><input type="text" data-s="customStyle" placeholder="like a happy teacher"></div>
+      <div class="mut" style="margin-top:10px">Feelings work with Gemini voices. Edge TTS uses a plain voice.</div>
+      <div class="mut" style="margin-top:6px" id="provInfo"></div>
+    </div>
+    <div class="card">
+      <button class="btn primary block" id="btnGen">🔊 Generate audio</button>
+      <div class="row" style="margin-top:8px"><button class="btn sm danger" id="btnClrAud">Clear audio</button><button class="btn sm" id="btnOpenSet2">⚙️ AI settings</button></div>
+      <progress id="genBar" value="0" max="1" style="display:none;margin-top:10px"></progress>
+      <div class="mut" id="genTxt" style="margin-top:6px"></div>
+    </div>
+    <div class="card"><h3>Audio status</h3><div id="audList"></div></div>
+  </div>
+
+  <!-- EXPORT -->
+  <div class="panel" id="p-export">
+    <div class="card">
+      <h3>⬆️ Export video</h3>
+      <label class="lbl" style="margin-top:0">Quality</label>
+      <select id="selQual" data-s="quality" data-num="1"><option value="720">HD 720p</option><option value="1080">Full HD 1080p</option></select>
+      <div class="mut" id="expInfo" style="margin:10px 0"></div>
+      <button class="btn green block" id="btnExport">🎞 Export video</button>
+      <button class="btn danger block" id="btnCancelExp" style="display:none;margin-top:8px">Cancel export</button>
+      <progress id="expBar" value="0" max="1" style="display:none;margin-top:10px"></progress>
+      <div class="mut" id="expTxt" style="margin-top:6px">Export records in real time. Keep this screen on until it finishes.</div>
+    </div>
+    <div class="card" id="resCard" style="display:none">
+      <h3>✅ Ready to download</h3>
+      <video id="resV" controls playsinline></video>
+      <a class="btn green" id="dl" style="margin-top:10px">⬇️ Download video</a>
+    </div>
+  </div>
+  </main>
+
+  <nav class="nav" id="nav">
+    <button data-t="edit" class="on"><span>✏️</span>Edit</button>
+    <button data-t="style"><span>🎨</span>Style</button>
+    <button data-t="timer"><span>⏱️</span>Timer</button>
+    <button data-t="audio"><span>🔊</span>Audio</button>
+    <button data-t="export"><span>⬆️</span>Export</button>
+  </nav>
+</div>
+
+<!-- PASTE DIALOG -->
+<dialog id="dlgPaste">
+  <div class="dh"><b>Paste script</b><button class="iconbtn" data-close>✕</button></div>
+  <div class="db">
+    <div class="mut" style="margin-bottom:8px">Long-press the box and choose Paste, then tap Apply.</div>
+    <textarea id="pasteBox" rows="12" placeholder="Q1: ...&#10;A. ...&#10;B. ...&#10;C. ...&#10;D. ...&#10;Answer: B"></textarea>
+    <button class="btn primary block" id="btnApplyPaste" style="margin-top:10px">Apply</button>
+  </div>
+</dialog>
+
+<!-- SETTINGS DIALOG -->
+<dialog id="dlgSet">
+  <div class="dh"><b>⚙️ Settings</b><button class="iconbtn" data-close>✕</button></div>
+  <div class="db">
+    <div class="card">
+      <h3>AI model for audio</h3>
+      <select data-s="provider">
+        <option value="edge">Edge TTS Server (onrender.com)</option>
+        <option value="gemini">Gemini TTS (multiple keys)</option>
+        <option value="device">Device voice (preview only)</option>
+      </select>
+      <label class="row" style="margin-top:10px"><input type="checkbox" data-s="fallback" style="width:20px;height:20px"> If it fails, try the other AI model</label>
+      <label class="lbl">Language / voice preset</label>
+      <select id="selLang"></select>
+      <div class="row" style="margin-top:10px"><button class="btn sm" id="btnTestVoice">▶ Test voice</button></div>
+    </div>
+
+    <div class="card">
+      <h3>Edge TTS Server</h3>
+      <label class="lbl" style="margin-top:0">Server links (one per line, tried in order)</label>
+      <textarea id="edgeLinks" rows="3" placeholder="https://your-edge-tts.onrender.com"></textarea>
+      <label class="lbl">Server type</label>
+      <select data-s="edgeMode">
+        <option value="auto">Auto-detect (recommended)</option>
+        <option value="openai">OpenAI-compatible only (POST /v1/audio/speech)</option>
+        <option value="tpl">URL template (GET) with {text} and {voice}</option>
+      </select>
+      <div class="mut" style="margin-top:4px">Template example: https://xxx.onrender.com/tts?text={text}&amp;voice={voice}</div>
+      <label class="lbl">API key (optional)</label>
+      <input type="password" data-s="edgeKey" placeholder="Bearer key if your server needs one">
+      <div class="row" style="margin-top:10px">
+        <div style="flex:1"><label class="lbl" style="margin-top:0">Female voice</label><input type="text" data-s="edgeF"></div>
+        <div style="flex:1"><label class="lbl" style="margin-top:0">Male voice</label><input type="text" data-s="edgeM"></div>
+      </div>
+      <div class="row" style="margin-top:10px"><button class="btn sm" id="btnWake">☁️ Wake servers</button><button class="btn sm primary" id="btnTestEdge">🔎 Test server</button></div>
+      <pre id="edgeLog" style="white-space:pre-wrap;margin-top:8px">No test yet.</pre>
+      <span class="mut"> Free Render servers can take ~50s to wake.</span>
+    </div>
+
+    <div class="card">
+      <h3>Gemini TTS</h3>
+      <div class="mut">Add several keys. If a key errors or runs out of quota, the next key is used automatically.</div>
+      <div id="keyList" style="margin-top:6px"></div>
+      <div class="row" style="margin-top:8px"><input type="password" id="newKey" placeholder="Paste Gemini API key"><button class="btn sm primary" id="btnAddKey">Add</button></div>
+      <button class="btn sm" id="btnResetKeys" style="margin-top:8px">Reset key errors</button>
+      <label class="lbl">Models (one per line, tried in order)</label>
+      <textarea id="gModels" rows="3"></textarea>
+      <button class="btn sm" id="btnLoadModels" style="margin-top:6px">🔄 Load TTS models from my key</button>
+      <div class="row" style="margin-top:10px">
+        <div style="flex:1"><label class="lbl" style="margin-top:0">Female voice</label><select data-s="gF" id="gFsel"></select></div>
+        <div style="flex:1"><label class="lbl" style="margin-top:0">Male voice</label><select data-s="gM" id="gMsel"></select></div>
+      </div>
+      <div class="mut" style="margin-top:6px">All 30 free Google AI Studio voices. Gemini detects the language from the text, so Khmer and other languages work too.</div>
+    </div>
+    <button class="btn danger block" id="btnReset">Reset all settings</button>
+  </div>
+</dialog>
+
+<div id="lock">
+  <div class="lk">
+    <div style="text-align:center;font-size:40px">🔐</div>
+    <h2 id="lkTitle">QA Conversation</h2>
+    <div class="mut" style="text-align:center">Login required</div>
+    <label class="lbl">Machine ID</label>
+    <div class="row"><div class="mid" id="lkId"></div><button class="btn sm" id="lkCopy">Copy</button></div>
+    <div class="mut" style="margin-top:6px">Send this ID to the admin to receive your key.</div>
+    <label class="lbl">Paste: Key for use</label>
+    <div class="row"><input type="text" id="lkKey" placeholder="XXXX-XXXX-XXXX-XXXX-XX" autocapitalize="characters" autocomplete="off" spellcheck="false"><button class="btn sm" id="lkPaste">Paste</button></div>
+    <button class="btn primary block" id="lkGo" style="margin-top:12px">Activate</button>
+    <div id="lkMsg"></div>
+  </div>
+</div>
+
+<dialog id="dlgAdmin">
+  <div class="dh"><b>🛠 Admin</b><button class="iconbtn" data-close>✕</button></div>
+  <div class="db">
+    <div id="admPin">
+      <label class="lbl" style="margin-top:0">Admin PIN</label>
+      <input type="password" id="pinIn" inputmode="numeric" autocomplete="off" placeholder="PIN">
+      <button class="btn primary block" id="pinOk" style="margin-top:10px">Unlock</button>
+      <div id="pinErr" style="color:#dc2626;margin-top:6px;font-size:13px"></div>
+    </div>
+    <div id="admMain" style="display:none">
+      <div class="card">
+        <h3>🔑 Generate key</h3>
+        <label class="lbl" style="margin-top:0">User Machine ID</label>
+        <input type="text"><button class="btn sm" id="tstRev">▶ Test</button></div>
       <label class="lbl">Volume <span id="volLbl"></span></label>
       <input type="range" min="0" max="100" id="vol" style="width:100%;accent-color:#4f46e5">
     </div>
