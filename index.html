@@ -1278,13 +1278,17 @@ async function copyTxt(t){
 }
 function lockShow(msg){try{pause()}catch(e){}$('#lkId').textContent=machineId();$('#lkMsg').textContent=msg||'';$('#lock').classList.remove('off')}
 function lockHide(){$('#lock').classList.add('off')}
+const REVOKED_URLS=['revoked.json','https://raw.githubusercontent.com/brosyeom001-prog/QA-Conversation-APK/main/revoked.json'];
 async function fetchRevoked(){
-  try{
-    const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),5000);
-    const r=await fetch('revoked.json?_='+Date.now(),{cache:'no-store',signal:ctl.signal});clearTimeout(to);
-    if(!r.ok)return null;const j=await r.json();
-    return(Array.isArray(j)?j:(j.revoked||[])).map(normId);
-  }catch(e){return null}
+  for(const u of REVOKED_URLS){
+    try{
+      const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),5000);
+      const r=await fetch(u+'?_='+Date.now(),{cache:'no-store',signal:ctl.signal});clearTimeout(to);
+      if(!r.ok)continue;const j=await r.json(),a=Array.isArray(j)?j:(j&&j.revoked);
+      if(!Array.isArray(a))continue;return a.map(normId);
+    }catch(e){}
+  }
+  return null;
 }
 async function licCheck(){
   const id=normId(machineId()),lic=LS.get('qac_lic',null);
