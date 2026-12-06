@@ -4,6 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#4f46e5">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="QA Conversation">
 <title>QA Conversation</title>
 <style>
 :root{--sat:max(env(safe-area-inset-top,0px),34px);--pri:#4f46e5;--pri2:#6366f1;--bg:#f1f2f7;--card:#fff;--tx:#1f2330;--mut:#6b7280;--line:#e5e7eb;--ok:#16a34a;--bad:#dc2626}
@@ -92,7 +98,7 @@ pre{background:#f3f4f6;padding:10px;border-radius:10px;overflow:auto;font-size:1
 details summary{cursor:pointer;color:var(--pri);font-weight:600;margin-top:10px}
 #resV{width:100%;max-height:40vh;border-radius:10px;background:#000;margin-top:8px}
 a.btn{display:block;text-align:center;text-decoration:none}
-#lock{position:fixed;inset:0;z-index:200;background:linear-gradient(160deg,#312e81,#4f46e5);display:flex;align-items:center;justify-content:center;padding:calc(var(--sat) + 12px) 16px 16px;overflow:auto}
+#lock{position:fixed;top:0;left:0;right:0;bottom:0;z-index:200;background:linear-gradient(160deg,#312e81,#4f46e5);display:flex;align-items:center;justify-content:center;padding:calc(var(--sat) + 12px) 16px 16px;overflow:auto}
 #lock.off{display:none}
 .lk{background:#fff;border-radius:18px;padding:20px;width:100%;max-width:420px;box-shadow:0 10px 40px rgba(0,0,0,.35)}
 .lk h2{margin:4px 0 2px;text-align:center;font-size:22px;user-select:none}
@@ -342,136 +348,34 @@ Answer: C</pre>
       <div class="card">
         <h3>🔑 Generate key</h3>
         <label class="lbl" style="margin-top:0">User Machine ID</label>
-        <input type="text"><button class="btn sm" id="tstRev">▶ Test</button></div>
-      <label class="lbl">Volume <span id="volLbl"></span></label>
-      <input type="range" min="0" max="100" id="vol" style="width:100%;accent-color:#4f46e5">
-    </div>
-  </div>
-
-  <!-- AUDIO -->
-  <div class="panel" id="p-audio">
-    <div class="card">
-      <h3>🎙 Voices</h3>
-      <label class="lbl" style="margin-top:0">Questions</label>
-      <div class="seg" data-seg="qVoice"><button data-v="F">👩 Female</button><button data-v="M">👨 Male</button></div>
-      <label class="lbl">Answers</label>
-      <div class="seg" data-seg="aVoice"><button data-v="M">👨 Male</button><button data-v="F">👩 Female</button></div>
-      <label class="lbl">Question feeling</label>
-      <select id="qStyle"></select>
-      <label class="lbl">Answers feeling</label>
-      <select id="aStyle"></select>
-      <div id="customWrap" style="display:none"><label class="lbl">Custom feeling (e.g. "like a TV quiz host")</label><input type="text" data-s="customStyle" placeholder="like a happy teacher"></div>
-      <div class="mut" style="margin-top:10px">Feelings work with Gemini voices. Edge TTS uses a plain voice.</div>
-      <div class="mut" style="margin-top:6px" id="provInfo"></div>
-    </div>
-    <div class="card">
-      <button class="btn primary block" id="btnGen">🔊 Generate audio</button>
-      <div class="row" style="margin-top:8px"><button class="btn sm danger" id="btnClrAud">Clear audio</button><button class="btn sm" id="btnOpenSet2">⚙️ AI settings</button></div>
-      <progress id="genBar" value="0" max="1" style="display:none;margin-top:10px"></progress>
-      <div class="mut" id="genTxt" style="margin-top:6px"></div>
-    </div>
-    <div class="card"><h3>Audio status</h3><div id="audList"></div></div>
-  </div>
-
-  <!-- EXPORT -->
-  <div class="panel" id="p-export">
-    <div class="card">
-      <h3>⬆️ Export video</h3>
-      <label class="lbl" style="margin-top:0">Quality</label>
-      <select id="selQual" data-s="quality" data-num="1"><option value="720">HD 720p</option><option value="1080">Full HD 1080p</option></select>
-      <div class="mut" id="expInfo" style="margin:10px 0"></div>
-      <button class="btn green block" id="btnExport">🎞 Export video</button>
-      <button class="btn danger block" id="btnCancelExp" style="display:none;margin-top:8px">Cancel export</button>
-      <progress id="expBar" value="0" max="1" style="display:none;margin-top:10px"></progress>
-      <div class="mut" id="expTxt" style="margin-top:6px">Export records in real time. Keep this screen on until it finishes.</div>
-    </div>
-    <div class="card" id="resCard" style="display:none">
-      <h3>✅ Ready to download</h3>
-      <video id="resV" controls playsinline></video>
-      <a class="btn green" id="dl" style="margin-top:10px">⬇️ Download video</a>
-    </div>
-  </div>
-  </main>
-
-  <nav class="nav" id="nav">
-    <button data-t="edit" class="on"><span>✏️</span>Edit</button>
-    <button data-t="style"><span>🎨</span>Style</button>
-    <button data-t="timer"><span>⏱️</span>Timer</button>
-    <button data-t="audio"><span>🔊</span>Audio</button>
-    <button data-t="export"><span>⬆️</span>Export</button>
-  </nav>
-</div>
-
-<!-- PASTE DIALOG -->
-<dialog id="dlgPaste">
-  <div class="dh"><b>Paste script</b><button class="iconbtn" data-close>✕</button></div>
-  <div class="db">
-    <div class="mut" style="margin-bottom:8px">Long-press the box and choose Paste, then tap Apply.</div>
-    <textarea id="pasteBox" rows="12" placeholder="Q1: ...&#10;A. ...&#10;B. ...&#10;C. ...&#10;D. ...&#10;Answer: B"></textarea>
-    <button class="btn primary block" id="btnApplyPaste" style="margin-top:10px">Apply</button>
-  </div>
-</dialog>
-
-<!-- SETTINGS DIALOG -->
-<dialog id="dlgSet">
-  <div class="dh"><b>⚙️ Settings</b><button class="iconbtn" data-close>✕</button></div>
-  <div class="db">
-    <div class="card">
-      <h3>AI model for audio</h3>
-      <select data-s="provider">
-        <option value="edge">Edge TTS Server (onrender.com)</option>
-        <option value="gemini">Gemini TTS (multiple keys)</option>
-        <option value="device">Device voice (preview only)</option>
-      </select>
-      <label class="row" style="margin-top:10px"><input type="checkbox" data-s="fallback" style="width:20px;height:20px"> If it fails, try the other AI model</label>
-      <label class="lbl">Language / voice preset</label>
-      <select id="selLang"></select>
-      <div class="row" style="margin-top:10px"><button class="btn sm" id="btnTestVoice">▶ Test voice</button></div>
-    </div>
-
-    <div class="card">
-      <h3>Edge TTS Server</h3>
-      <label class="lbl" style="margin-top:0">Server links (one per line, tried in order)</label>
-      <textarea id="edgeLinks" rows="3" placeholder="https://your-edge-tts.onrender.com"></textarea>
-      <label class="lbl">Server type</label>
-      <select data-s="edgeMode">
-        <option value="auto">Auto-detect (recommended)</option>
-        <option value="openai">OpenAI-compatible only (POST /v1/audio/speech)</option>
-        <option value="tpl">URL template (GET) with {text} and {voice}</option>
-      </select>
-      <div class="mut" style="margin-top:4px">Template example: https://xxx.onrender.com/tts?text={text}&amp;voice={voice}</div>
-      <label class="lbl">API key (optional)</label>
-      <input type="password" data-s="edgeKey" placeholder="Bearer key if your server needs one">
-      <div class="row" style="margin-top:10px">
-        <div style="flex:1"><label class="lbl" style="margin-top:0">Female voice</label><input type="text" data-s="edgeF"></div>
-        <div style="flex:1"><label class="lbl" style="margin-top:0">Male voice</label><input type="text" data-s="edgeM"></div>
+        <input type="text" id="admId" placeholder="XXXX-XXXX-XXXX" autocapitalize="characters" autocomplete="off" spellcheck="false">
+        <label class="lbl">User name (optional)</label>
+        <input type="text" id="admName" placeholder="e.g. Sok">
+        <label class="lbl">Valid for</label>
+        <select id="admDur"><option value="0">Lifetime</option><option value="7">7 days</option><option value="30" selected>30 days</option><option value="90">90 days</option><option value="365">1 year</option></select>
+        <div class="row" style="margin-top:10px"><button class="btn primary" id="admGen" style="flex:1">Generate key</button><button class="btn sm" id="admThis">This device</button></div>
+        <div id="admKeyBox" style="display:none;margin-top:10px">
+          <pre id="admKey" style="white-space:pre-wrap;font-size:16px;font-weight:700;text-align:center"></pre>
+          <button class="btn green block" id="admCopyKey">Copy key</button>
+        </div>
       </div>
-      <div class="row" style="margin-top:10px"><button class="btn sm" id="btnWake">☁️ Wake servers</button><button class="btn sm primary" id="btnTestEdge">🔎 Test server</button></div>
-      <pre id="edgeLog" style="white-space:pre-wrap;margin-top:8px">No test yet.</pre>
-      <span class="mut"> Free Render servers can take ~50s to wake.</span>
-    </div>
-
-    <div class="card">
-      <h3>Gemini TTS</h3>
-      <div class="mut">Add several keys. If a key errors or runs out of quota, the next key is used automatically.</div>
-      <div id="keyList" style="margin-top:6px"></div>
-      <div class="row" style="margin-top:8px"><input type="password" id="newKey" placeholder="Paste Gemini API key"><button class="btn sm primary" id="btnAddKey">Add</button></div>
-      <button class="btn sm" id="btnResetKeys" style="margin-top:8px">Reset key errors</button>
-      <label class="lbl">Models (one per line, tried in order)</label>
-      <textarea id="gModels" rows="3"></textarea>
-      <button class="btn sm" id="btnLoadModels" style="margin-top:6px">🔄 Load TTS models from my key</button>
-      <div class="row" style="margin-top:10px">
-        <div style="flex:1"><label class="lbl" style="margin-top:0">Female voice</label><select data-s="gF" id="gFsel"></select></div>
-        <div style="flex:1"><label class="lbl" style="margin-top:0">Male voice</label><select data-s="gM" id="gMsel"></select></div>
+      <div class="card"><h3>👥 Users</h3><div id="admList"></div></div>
+      <div class="card">
+        <h3>🚫 Revoked list</h3>
+        <div class="mut">Removing a user adds their key here. Save this list as <b>revoked.json</b> next to index.html on your site so the user's phone is logged out next time it opens.</div>
+        <pre id="admRev" style="white-space:pre-wrap;word-break:break-all;margin-top:8px"></pre>
+        <button class="btn sm" id="admCopyRev">Copy list</button>
       </div>
-      <div class="mut" style="margin-top:6px">All 30 free Google AI Studio voices. Gemini detects the language from the text, so Khmer and other languages work too.</div>
     </div>
-    <button class="btn danger block" id="btnReset">Reset all settings</button>
   </div>
 </dialog>
 
 <div id="toast"></div>
 
+<script>
+window.addEventListener('error',function(e){try{var m=document.getElementById('lkMsg');if(m&&!m.getAttribute('data-err')){m.setAttribute('data-err','1');m.textContent='App error: '+(e.message||'unknown')+'. The file may be incomplete - upload index.html again.'}}catch(x){}});
+setTimeout(function(){try{var m=document.getElementById('lkMsg');if(!window.__qacOK&&m&&!m.textContent)m.textContent='App did not start. index.html on GitHub is probably incomplete - upload the file again (Add file > Upload files).'}catch(x){}},2500);
+</script>
 <script>
 'use strict';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
@@ -493,10 +397,10 @@ const LANGS={
 };
 const DEF={provider:'edge',fallback:true,lang:'en-US',edgeLinks:['https://voicedub-kwto.onrender.com'],edgeMode:'auto',edgeWork:'',edgeKey:'',edgeF:'en-US-JennyNeural',edgeM:'en-US-GuyNeural',
  gKeys:[],gActive:0,gModels:['gemini-2.5-flash-preview-tts','gemini-2.5-pro-preview-tts'],gF:'Kore',gM:'Puck',qStyle:'cheerful',aStyle:'warm',customStyle:'',
- ratio:'9:16',quality:720,style:'neon',count:5,tick:'clock',reveal:'ding',vol:80,qVoice:'F',aVoice:'M'};
+ ratio:'9:16',quality:720,style:'neon',count:5,tick:'clock',reveal:'ding',vol:80,qVoice:'F',aVoice:'M',qSize:100,sSize:100,aSize:100,cQ:'',cS:'',cA:'',cQBox:'',cABox:'',cBg:''};
 let S=Object.assign({},JSON.parse(JSON.stringify(DEF)),LS.get('qac_settings',{}));
 if(!S.v2){S.v2=1;S.edgeMode='auto';S.edgeWork='';if(!S.edgeLinks||!S.edgeLinks.length)S.edgeLinks=['https://voicedub-kwto.onrender.com'];LS.set('qac_settings',S)}
-const blank=()=>({q:'',a:['','','',''],c:0});
+const blank=()=>({q:'',sub:'',a:['','','',''],c:0});
 let slides=LS.get('qac_slides',null);
 if(!Array.isArray(slides)||!slides.length)slides=[{q:'What is the capital of France?',a:['Berlin','Paris','Madrid','Rome'],c:1}];
 let sel=0;
@@ -553,7 +457,8 @@ async function playBuf(b){const a=ctx();if(a.state==='suspended')await a.resume(
 
 /* ---------- text / voice helpers ---------- */
 const qText=s=>s.q.trim();
-const aText=s=>s.a.map((t,i)=>t.trim()?`${'ABCD'[i]}. ${t.trim().replace(/[.!?។]+$/,'')}.`:'').filter(Boolean).join(' ');
+const ANSWER_LABELS=()=>S.lang==='km-KH'?['អេ','ប៊ី','ស៊ី','ឌី']:['A','B','C','D'];
+const aText=s=>s.a.map((t,i)=>t.trim()?`${ANSWER_LABELS()[i]}. ${t.trim().replace(/[.!?។]+$/,'')}.`:'').filter(Boolean).join(' ');
 const roleText=(s,r)=>r==='q'?qText(s):aText(s);
 const roleGender=r=>r==='q'?S.qVoice:S.aVoice;
 const TONES={natural:['Natural','naturally'],cheerful:['Cheerful 😄','cheerfully, with a bright smile'],excited:['Excited 🎉','with excitement and high energy, like a game show host'],warm:['Warm & friendly 🙂','warmly and kindly, like a friendly teacher'],calm:['Calm 😌','calmly and gently'],serious:['Serious 🎯','in a serious, confident tone'],dramatic:['Dramatic 🎭','dramatically, with suspense and emotion'],whisper:['Whisper 🤫','in a soft whisper'],custom:['Custom…','']};
@@ -571,7 +476,7 @@ function buildTL(){
   slides.forEach((s,i)=>{
     if(!qText(s))return;
     const hasA=s.a.some(x=>x.trim());
-    const qd=Math.max(2,voiceDur(s,'q')+0.3),ad=hasA?Math.max(2.5,voiceDur(s,'a')+0.3):0.5,cd=S.count,rd=2.5;
+    const qd=Math.max(2,voiceDur(s,'q')+0.3),ad=hasA?Math.max(2.5,voiceDur(s,'a')+0.7):0.5,cd=S.count,rd=2.5;
     items.push({i,start:t,qd,ad,cd,rd,dur:qd+ad+cd+rd});t+=qd+ad+cd+rd;
   });
   return{items,total:t};
@@ -582,8 +487,8 @@ function buildEvents(){
     const s=slides[it.i],qb=getBuf(s,'q'),ab=getBuf(s,'a'),ta=it.start+it.qd;
     if(qb)ev.push({t:it.start+0.3,type:'buf',buf:qb});
     else if(S.provider==='device'&&qText(s))ev.push({t:it.start+0.3,type:'tts',text:qText(s),g:S.qVoice});
-    if(ab)ev.push({t:ta+0.1,type:'buf',buf:ab});
-    else if(S.provider==='device'&&aText(s))ev.push({t:ta+0.1,type:'tts',text:aText(s),g:S.aVoice});
+    if(ab)ev.push({t:ta+0.5,type:'buf',buf:ab});
+    else if(S.provider==='device'&&aText(s))ev.push({t:ta+0.5,type:'tts',text:aText(s),g:S.aVoice});
     for(let k=0;k<it.cd;k++)ev.push({t:ta+it.ad+k,type:'tick',last:k===it.cd-1});
     ev.push({t:ta+it.ad+it.cd,type:'reveal'});
   });
@@ -595,10 +500,11 @@ const cv=$('#cv');
 function dims(){const s=S.quality,r=S.ratio;let W,H;if(r==='9:16'){W=s;H=Math.round(s*16/9)}else if(r==='16:9'){H=s;W=Math.round(s*16/9)}else if(r==='3:4'){W=s;H=Math.round(s*4/3)}else{W=s;H=s}return[W&~1,H&~1]}
 function ensureSize(){const[W,H]=dims();if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}return[W,H]}
 const STYLE=()=>STYLES.find(x=>x.id===S.style)||STYLES[0];
+function PS(){const P=Object.assign({},STYLE());if(S.cQ)P.qTx=S.cQ;if(S.cA)P.optTx=S.cA;if(S.cQBox)P.card=S.cQBox;if(S.cABox)P.opt=S.cABox;if(S.cBg)P.bg=[S.cBg,S.cBg];return P}
 function rr(c,x,y,w,h,r){r=Math.min(r,w/2,h/2);c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
 let bgc={k:'',c:null};
 function getBG(P,W,H){
-  const k=P.id+W+'x'+H;if(bgc.k===k)return bgc.c;
+  const k=P.id+P.bg.join()+W+'x'+H;if(bgc.k===k)return bgc.c;
   const o=document.createElement('canvas');o.width=W;o.height=H;const c=o.getContext('2d');
   const g=c.createLinearGradient(0,0,W*0.4,H);g.addColorStop(0,P.bg[0]);g.addColorStop(1,P.bg[1]);c.fillStyle=g;c.fillRect(0,0,W,H);
   c.strokeStyle=P.pc;c.fillStyle=P.pc;c.lineWidth=2;
@@ -654,23 +560,33 @@ function lay(W,H){
   return L;
 }
 function drawEmpty(c,W,H){
-  const P=STYLE();c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;c.drawImage(getBG(P,W,H),0,0);
+  const P=PS();c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;c.drawImage(getBG(P,W,H),0,0);
   c.fillStyle=P.tx;c.textAlign='center';c.textBaseline='middle';c.font=`700 ${W*0.06}px ${P.font}`;c.fillText('Add a question to start',W/2,H/2);
 }
 function drawFrame(c,W,H,st){
-  const P=STYLE(),L=lay(W,H),s=st.slide,k0=W/720;
+  const P=PS(),L=lay(W,H),s=st.slide,k0=W/720,qm=S.qSize/100,sm=S.sSize/100,am=S.aSize/100;
   c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;c.shadowBlur=0;c.lineJoin='round';
   c.drawImage(getBG(P,W,H),0,0);
   const label=`${st.n} / ${st.total}`;
   c.font=`700 ${L.ph*0.55}px ${P.font}`;const tw=c.measureText(label).width,pw=tw+L.ph*1.2;
   c.fillStyle=P.acc;rr(c,L.m,L.y0,pw,L.ph,L.ph/2);c.fill();
   c.fillStyle=P.accTx;c.textBaseline='middle';c.textAlign='center';c.fillText(label,L.m+pw/2,L.y0+L.ph/2+1);
+  const sub=(s.sub||'').trim();
+  if(sub){
+    const sw=2*(W/2-(L.m+pw+L.ph*0.35)),sx=W/2-sw/2,band=L.qY-L.y0-H*0.006;
+    c.save();c.globalAlpha=st.qa;c.fillStyle=S.cS||P.tx;
+    const sf=fitText(c,sub,P.font,600,sw,band,Math.min(W*0.05,L.ph*0.72)*sm,10);
+    drawLines(c,sf,sx+sw/2,L.y0+band/2,'center',P.font,600);
+    c.restore();
+  }
   c.save();c.globalAlpha=st.qa;c.translate(0,(1-st.qa)*-24*k0);
   if(P.glow){c.shadowColor=P.acc;c.shadowBlur=W*0.03}
   c.fillStyle=P.card;rr(c,L.m,L.qY,W-2*L.m,L.qH,P.rad*k0);c.fill();
   c.shadowBlur=0;c.lineWidth=Math.max(2,W*0.005);c.strokeStyle=P.cardS;c.stroke();
-  const pad=L.qH*0.1,f=fitText(c,s.q.trim()||'Your question here',P.font,P.fw,W-2*L.m-pad*2,L.qH-pad*2,Math.min(W*0.075,L.qH*0.3),14);
-  c.fillStyle=P.qTx;drawLines(c,f,W/2,L.qY+L.qH/2,'center',P.font,P.fw);
+  const pad=L.qH*0.1,iw=W-2*L.m-pad*2,ih=L.qH-pad*2,qt=s.q.trim()||'Your question here';
+  c.fillStyle=P.qTx;
+  {const f=fitText(c,qt,P.font,P.fw,iw,ih,Math.min(W*0.075,L.qH*0.3)*qm,14);
+   drawLines(c,f,W/2,L.qY+L.qH/2,'center',P.font,P.fw);}
   c.restore();
   const idx=[0,1,2,3].filter(k=>s.a[k].trim());
   const grid=L.mode!=='p',gap=grid?W*0.03:H*0.014;
@@ -688,7 +604,7 @@ function drawFrame(c,W,H,st){
     const br=h*0.34,bx=x+h*0.5,by=y+h/2;
     c.fillStyle=isC?'#ffffff':P.bd[k];c.beginPath();c.arc(bx,by,br,0,7);c.fill();
     c.fillStyle=isC?P.good:P.bdTx;c.textAlign='center';c.textBaseline='middle';c.font=`800 ${h*0.38}px ${P.font}`;c.fillText(isC?'✓':'ABCD'[k],bx,by+1);
-    const tf=fitText(c,s.a[k].trim(),P.font,600,w-h*1.15,h*0.8,h*0.36,12);
+    const tf=fitText(c,s.a[k].trim(),P.font,600,w-h*1.15,h*0.8,h*0.36*am,12);
     c.fillStyle=isC?'#ffffff':P.optTx;drawLines(c,tf,x+h*1.0,y+h/2,'left',P.font,600);
     if(st.hint&&k===s.c){c.fillStyle=P.good;c.beginPath();c.arc(x+w-h*0.22,y+h*0.22,h*0.09,0,7);c.fill()}
     c.restore();
@@ -811,12 +727,14 @@ function parseScript(txt){
   const optRe=/^[\(\[]?([A-Da-d])[\)\]\.:\-、។]\s*(.+)$/;
   const ansRe=/^(?:answer|ans|correct(?: answer)?|key|ចម្លើយ|答案)\s*[:：\-=]?\s*[\(\[]?([A-Da-d])(?![A-Za-z])/i;
   const qRe=/^(?:q(?:uestion)?\s*\d*\s*[:.\-)]|\d+\s*[.)\-:])\s*(.+)$/i;
-  const push=()=>{if(cur&&(cur.q||cur.a.some(Boolean)))out.push({q:cur.q.trim(),a:cur.a,c:cur.c});cur=null};
-  const newQ=q=>({q,a:['','','',''],c:0,hasOpt:false});
+  const push=()=>{if(cur&&(cur.q||cur.a.some(Boolean)))out.push({q:cur.q.trim(),sub:(cur.sub||'').trim(),a:cur.a,c:cur.c});cur=null};
+  const newQ=q=>({q,sub:'',a:['','','',''],c:0,hasOpt:false});
+  const subRe=/^(?:sub(?:title)?|ចំណងជើងរង)\s*[:：]\s*(.+)$/i;
   for(const l of lines){
     if(!l)continue;
     let m;
     if((m=l.match(ansRe))){if(cur)cur.c='ABCD'.indexOf(m[1].toUpperCase());continue}
+    if(cur&&(m=l.match(subRe))){cur.sub=m[1].trim();continue}
     if(cur&&((l.match(/(^|\s)[A-Da-d][\).]\s/g)||[]).length>=2&&optRe.test(l))){
       l.split(/\s+(?=[A-Da-d][\).]\s)/).forEach(seg=>{const mm=seg.match(optRe);if(mm){cur.a['ABCD'.indexOf(mm[1].toUpperCase())]=mm[2].trim();cur.hasOpt=true}});continue;
     }
@@ -859,11 +777,12 @@ function buildAnsBox(){
   $$('#ansBox .ai').forEach(inp=>inp.oninput=()=>{slides[sel].a[+inp.dataset.i]=inp.value;onEdit()});
 }
 function renderEditor(){
-  const s=slides[sel];$('#q').value=s.q;
+  const s=slides[sel];$('#q').value=s.q;$('#qsub').value=s.sub||'';
   $$('#ansBox .ai').forEach(i=>i.value=s.a[+i.dataset.i]);
   $$('#ansBox input[type=radio]').forEach(r=>r.checked=(+r.value===s.c));
 }
 $('#q').oninput=e=>{slides[sel].q=e.target.value;onEdit()};
+$('#qsub').oninput=e=>{slides[sel].sub=e.target.value;onEdit()};
 function onEdit(){saveSl();if(!playing){draw()}renderAudio();renderExportInfo()}
 function renderChips(){
   const box=$('#slideChips');box.innerHTML='';
@@ -897,7 +816,7 @@ function renderStyles(){
   STYLES.forEach(P=>{
     const b=document.createElement('button');b.className='st'+(P.id===S.style?' on':'');
     b.innerHTML=`<div class="sw" style="background:linear-gradient(135deg,${P.bg[0]},${P.bg[1]})">${P.bd.map(c=>`<i style="background:${c}"></i>`).join('')}</div><b>${P.name}</b>`;
-    b.onclick=()=>{S.style=P.id;saveS();renderStyles();draw()};g.appendChild(b);
+    b.onclick=()=>{S.style=P.id;saveS();renderStyles();renderTextCtl();draw()};g.appendChild(b);
   });
 }
 /* timer */
@@ -1266,14 +1185,190 @@ $('#btnReset').onclick=()=>{
   fillVoices();fillTones();syncSettings();initUI();draw();toast('Settings reset');
 };
 
+/*LICCORE*/
+const ADMIN_PIN='2026';
+const LIC_SECRET='qac|7f3a9c1e|k2026|Zx81Lm';
+const B32='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const U8=s=>new TextEncoder().encode(s);
+const SHA_K=[],SHA_H=[];
+(()=>{let n=2,c=0;while(c<64){let p=true;for(let d=2;d*d<=n;d++)if(n%d===0){p=false;break}
+ if(p){if(c<8)SHA_H.push(Math.floor((Math.sqrt(n)%1)*4294967296));SHA_K.push(Math.floor((Math.cbrt(n)%1)*4294967296));c++}n++}})();
+function sha256(m){
+  const l=m.length,bl=((l+9+63)>>6)<<6,b=new Uint8Array(bl);b.set(m);b[l]=0x80;
+  const dv=new DataView(b.buffer);dv.setUint32(bl-8,Math.floor(l*8/4294967296));dv.setUint32(bl-4,(l*8)>>>0);
+  const h=SHA_H.slice(),w=new Uint32Array(64);
+  for(let o=0;o<bl;o+=64){
+    for(let i=0;i<16;i++)w[i]=dv.getUint32(o+i*4);
+    for(let i=16;i<64;i++){const x=w[i-15],y=w[i-2];
+      const s0=((x>>>7)|(x<<25))^((x>>>18)|(x<<14))^(x>>>3);
+      const s1=((y>>>17)|(y<<15))^((y>>>19)|(y<<13))^(y>>>10);
+      w[i]=(w[i-16]+s0+w[i-7]+s1)>>>0}
+    let [a,b3,c,d,e,f,g,hh]=h;
+    for(let i=0;i<64;i++){
+      const S1=((e>>>6)|(e<<26))^((e>>>11)|(e<<21))^((e>>>25)|(e<<7));
+      const ch=(e&f)^(~e&g);
+      const t1=(hh+S1+ch+SHA_K[i]+w[i])>>>0;
+      const S0=((a>>>2)|(a<<30))^((a>>>13)|(a<<19))^((a>>>22)|(a<<10));
+      const mj=(a&b3)^(a&c)^(b3&c);
+      const t2=(S0+mj)>>>0;
+      hh=g;g=f;f=e;e=(d+t1)>>>0;d=c;c=b3;b3=a;a=(t1+t2)>>>0}
+    h[0]=(h[0]+a)>>>0;h[1]=(h[1]+b3)>>>0;h[2]=(h[2]+c)>>>0;h[3]=(h[3]+d)>>>0;
+    h[4]=(h[4]+e)>>>0;h[5]=(h[5]+f)>>>0;h[6]=(h[6]+g)>>>0;h[7]=(h[7]+hh)>>>0;
+  }
+  const out=new Uint8Array(32),ov=new DataView(out.buffer);h.forEach((v,i)=>ov.setUint32(i*4,v));return out;
+}
+function b32(bytes,n){let bits=0,val=0,o='';for(const x of bytes){val=(val<<8)|x;bits+=8;while(bits>=5&&o.length<n){o+=B32[(val>>>(bits-5))&31];bits-=5}val&=(1<<bits)-1;if(o.length>=n)break}return o}
+const normId=s=>String(s||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+const fmtId=s=>s.replace(/(.{4})(?=.)/g,'$1-');
+const fmtKey=fmtId;
+const DAY0=Date.UTC(2020,0,1);
+const todayN=()=>Math.floor((Date.now()-DAY0)/86400000);
+const signLic=(id,header)=>b32(sha256(U8(LIC_SECRET+'|'+id+'|'+header)),12);
+function makeKey(id,days){
+  const exp=days>0?todayN()+days:0,ser=Math.floor(Math.random()*1296);
+  const header=exp.toString(36).toUpperCase().padStart(4,'0')+ser.toString(36).toUpperCase().padStart(2,'0');
+  return fmtKey(header+signLic(id,header));
+}
+function checkKey(id,key){
+  const n=normId(key);if(n.length!==18)return{ok:false,msg:'Key is not complete'};
+  const h=n.slice(0,6);if(signLic(id,h)!==n.slice(6))return{ok:false,msg:'Invalid key for this device'};
+  const exp=parseInt(h.slice(0,4),36);
+  if(exp>0&&todayN()>exp)return{ok:false,msg:'This key has expired'};
+  return{ok:true,exp,n};
+}
+/*ENDCORE*/
+
+/* ---------- text size & colors ---------- */
+const SIZE_ROWS=[['qSize','Question'],['sSize','Subtitle'],['aSize','Answers']];
+const COL_ROWS=[['cQ','Question text'],['cS','Subtitle text'],['cA','Answer text'],['cQBox','Question box'],['cABox','Answer boxes'],['cBg','Background']];
+function colDefault(k){const P=STYLE(),v={cQ:P.qTx,cS:P.tx,cA:P.optTx,cQBox:P.card,cABox:P.opt,cBg:P.bg[0]}[k];return /^#[0-9a-f]{6}$/i.test(v)?v:'#ffffff'}
+function renderTextCtl(){
+  const box=$('#txtCtl');box.innerHTML='<h3>🔤 Text size</h3>';
+  SIZE_ROWS.forEach(([k,n])=>{
+    const d=document.createElement('div');d.className='row';d.style.marginBottom='6px';
+    d.innerHTML=`<span style="width:84px;font-size:13px">${n}</span><input type="range" min="50" max="150" step="5" style="flex:1;accent-color:#4f46e5"><b style="width:46px;text-align:right;font-size:13px">${S[k]}%</b>`;
+    const r=d.querySelector('input'),b=d.querySelector('b');r.value=S[k];
+    r.oninput=()=>{S[k]=+r.value;b.textContent=S[k]+'%';saveS();draw()};box.appendChild(d);
+  });
+  const h=document.createElement('h3');h.style.margin='14px 0 8px';h.textContent='🎨 Colors';box.appendChild(h);
+  COL_ROWS.forEach(([k,n])=>{
+    const d=document.createElement('div');d.className='row';d.style.marginBottom='6px';
+    d.innerHTML=`<span style="flex:1;font-size:13px">${n}</span><input type="color" style="width:52px;height:36px;border:1px solid #d1d5db;border-radius:8px;padding:2px;background:#fff"><button class="btn sm">Auto</button>`;
+    const ci=d.querySelector('input'),ab=d.querySelector('button');ci.value=S[k]||colDefault(k);
+    ab.style.opacity=S[k]?1:.45;
+    ci.oninput=()=>{S[k]=ci.value;ab.style.opacity=1;saveS();draw()};
+    ab.onclick=()=>{S[k]='';saveS();renderTextCtl();draw()};box.appendChild(d);
+  });
+  const rb=document.createElement('button');rb.className='btn danger block';rb.style.marginTop='8px';rb.textContent='Reset sizes & colors';
+  rb.onclick=()=>{['qSize','sSize','aSize'].forEach(k=>S[k]=100);COL_ROWS.forEach(([k])=>S[k]='');saveS();renderTextCtl();draw()};
+  box.appendChild(rb);
+}
+/* ---------- license / admin ---------- */
+function machineId(){
+  let m=LS.get('qac_mid',null);
+  if(!m||normId(m).length!==12){
+    const a=new Uint8Array(12);try{crypto.getRandomValues(a)}catch(e){for(let i=0;i<12;i++)a[i]=Math.random()*256}
+    m=Array.from(a,x=>B32[x&31]).join('');LS.set('qac_mid',m);
+  }
+  return fmtId(normId(m));
+}
+async function copyTxt(t){
+  try{await navigator.clipboard.writeText(t);toast('Copied')}
+  catch(e){const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');toast('Copied')}catch(_){toast('Copy failed')}ta.remove()}
+}
+function lockShow(msg){try{pause()}catch(e){}$('#lkId').textContent=machineId();$('#lkMsg').textContent=msg||'';$('#lock').classList.remove('off')}
+function lockHide(){$('#lock').classList.add('off')}
+async function fetchRevoked(){
+  try{
+    const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),5000);
+    const r=await fetch('revoked.json?_='+Date.now(),{cache:'no-store',signal:ctl.signal});clearTimeout(to);
+    if(!r.ok)return null;const j=await r.json();
+    return(Array.isArray(j)?j:(j.revoked||[])).map(normId);
+  }catch(e){return null}
+}
+async function licCheck(){
+  const id=normId(machineId()),lic=LS.get('qac_lic',null);
+  if(!lic||!lic.key){lockShow('');return false}
+  const r=checkKey(id,lic.key);
+  if(!r.ok){LS.set('qac_lic',null);lockShow(r.msg+'. Please log in again with a new key.');return false}
+  const rv=await fetchRevoked();
+  if(rv&&(rv.includes(r.n)||rv.includes(id))){LS.set('qac_lic',null);lockShow('Your access was removed by the admin. Please log in again with a new key.');return false}
+  lockHide();return true;
+}
+$('#lkCopy').onclick=()=>copyTxt(machineId());
+$('#lkPaste').onclick=async()=>{try{$('#lkKey').value=await navigator.clipboard.readText()}catch(e){toast('Long-press the box and choose Paste')}};
+$('#lkGo').onclick=async()=>{
+  const msg=t=>$('#lkMsg').textContent=t,id=normId(machineId()),r=checkKey(id,$('#lkKey').value);
+  if(!r.ok){msg(r.msg);return}
+  const rv=await fetchRevoked();
+  if(rv&&rv.includes(r.n)){msg('This key was removed by the admin');return}
+  LS.set('qac_lic',{key:r.n});$('#lkKey').value='';msg('');lockHide();toast('Activated ✓');
+};
+/* admin */
+const getUsers=()=>LS.get('qac_users',[]),setUsers=u=>LS.set('qac_users',u),getRev=()=>LS.get('qac_revoked',[]);
+const expTxt=e=>e?('until '+new Date(DAY0+e*86400000).toISOString().slice(0,10)):'Lifetime';
+function renderAdmin(){
+  const L=$('#admList');L.innerHTML='';const us=getUsers();
+  if(!us.length)L.innerHTML='<div class="mut">No keys generated yet.</div>';
+  us.forEach((u,i)=>{
+    const d=document.createElement('div');d.className='keyrow';
+    d.innerHTML=`<span style="flex:1;min-width:0"><b>${esc(u.name||u.id)}</b> <span class="tag ${u.removed?'':'ok'}">${u.removed?'removed':'active'}</span><br><span class="mut">${esc(u.id)} · ${expTxt(u.exp)}</span></span><button class="btn sm">Key</button><button class="btn sm danger">${u.removed?'Delete':'Remove'}</button>`;
+    const[kb,rb]=d.querySelectorAll('button');
+    kb.onclick=()=>copyTxt(fmtKey(u.key));
+    rb.onclick=()=>{
+      if(u.removed){us.splice(i,1);setUsers(us);renderAdmin();return}
+      if(!confirm('Remove '+(u.name||u.id)+'? They must log in again with a new key.'))return;
+      const rv=getRev();if(!rv.includes(u.key)){rv.push(u.key);LS.set('qac_revoked',rv)}
+      u.removed=true;setUsers(us);
+      const lic=LS.get('qac_lic',null);if(lic&&lic.key===u.key){LS.set('qac_lic',null);lockShow('Access removed. Please log in again with a new key.')}
+      renderAdmin();toast('Removed. Copy the revoked list into revoked.json on your site.',5000);
+    };
+    L.appendChild(d);
+  });
+  $('#admRev').textContent=JSON.stringify(getRev());
+}
+function openAdmin(){
+  $('#pinIn').value='';$('#pinErr').textContent='';$('#admPin').style.display='block';$('#admMain').style.display='none';
+  $('#admKeyBox').style.display='none';
+  $('#dlgAdmin').showModal();
+}
+function pinTry(){
+  if($('#pinIn').value.trim()===ADMIN_PIN){$('#admPin').style.display='none';$('#admMain').style.display='block';renderAdmin()}
+  else{$('#pinErr').textContent='Wrong PIN';$('#pinIn').value=''}
+}
+$('#pinOk').onclick=pinTry;
+$('#pinIn').addEventListener('keydown',e=>{if(e.key==='Enter')pinTry()});
+$('#admThis').onclick=()=>{$('#admId').value=machineId()};
+$('#admGen').onclick=()=>{
+  const id=normId($('#admId').value);
+  if(id.length!==12){toast('Machine ID must be 12 characters');return}
+  const key=makeKey(id,+$('#admDur').value),n=normId(key),exp=parseInt(n.slice(0,4),36);
+  const us=getUsers();us.unshift({id:fmtId(id),name:$('#admName').value.trim(),key:n,exp,at:Date.now()});setUsers(us.slice(0,200));
+  $('#admKey').textContent=key;$('#admKeyBox').style.display='block';renderAdmin();
+};
+$('#admCopyKey').onclick=()=>copyTxt($('#admKey').textContent);
+$('#admCopyRev').onclick=()=>copyTxt($('#admRev').textContent);
+function tap5(el){let n=0,t=0;el.addEventListener('click',()=>{const now=Date.now();n=now-t<1500?n+1:1;t=now;if(n>=5){n=0;openAdmin()}})}
+tap5($('#appTitle'));tap5($('#lkTitle'));
+function licInit(){
+  $('#lkId').textContent=machineId();
+  const lic=LS.get('qac_lic',null);
+  if(lic&&lic.key&&checkKey(normId(machineId()),lic.key).ok)lockHide();
+  licCheck();
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)licCheck()});
+}
+
 /* ---------- init ---------- */
 function initUI(){
-  renderRatios();renderStyles();renderTimer();renderSegs();renderChips();renderEditor();renderAudio();renderExportInfo();
+  renderRatios();renderStyles();renderTextCtl();renderTimer();renderSegs();renderChips();renderEditor();renderAudio();renderExportInfo();
   $('#vol').value=S.vol;$('#selTick').value=S.tick;$('#selRev').value=S.reveal;
 }
 buildAnsBox();fillVoices();fillTones();initUI();syncSettings();draw();
 try{if(window.speechSynthesis){speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>speechSynthesis.getVoices()}}catch(e){}
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&playing&&!exporting)pause()});
+licInit();
+window.__qacOK=1;
+try{if('serviceWorker' in navigator&&/^https?:/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(function(){})}catch(e){}
 </script>
 </body>
 </html>
